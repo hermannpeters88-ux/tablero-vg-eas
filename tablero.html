@@ -4400,20 +4400,26 @@ if(DEMO_MODE){
     var _noMens=_Lall.filter(function(c){ return !_esMensual(c); });
     var L=_Lall.filter(_esMensual); if(!L.length) return null;
     var VERDE='#15935b', VERDE_S='#e4f5ec', GRIS='#eef2f7', MUTED='#5b6b82';
+    /* 09/12/2026: desde el Sistema 360 cada cliente trae TODAS sus obligaciones del mes (c.obs: IVA, RG 90, IPS…) y c.todo.
+       "Presentado" = todas hechas; la etapa (IVA) se sigue usando solo para el sábado libre, igual que en el sistema. */
+    function hecho(c){ return c.todo!=null ? !!c.todo : c.etapa>=5; }
+    function faltan(c){ return (c.obs||[]).filter(function(o){return o.p<o.t;}); }
+    var conObs=L.some(function(c){return c.obs;});
     var dias={}; L.forEach(function(c){ (dias[c.dia]=dias[c.dia]||[]).push(c); });
     var orden=Object.keys(dias).map(Number).sort(function(a,b){return a-b;});
-    var pres=L.filter(function(c){return c.etapa>=5;}).length;
+    var pres=L.filter(hecho).length;
     var hoyN=(dias[hoyD]||[]).length;
     var proxN=L.filter(function(c){var d=c.dia-hoyD; return d>0&&d<=3;}).length;
     // VENCE HOY (fijo arriba, siempre visible, no depende del scroll de la TV) + vencidos sin presentar
     var hoyCs=(dias[hoyD]||[]);
-    var presHoy=hoyCs.filter(function(c){return c.etapa>=5;}).length;
-    var vencidos=L.filter(function(c){return c.dia<hoyD&&c.etapa<5;}).sort(function(a,b){return a.dia-b.dia;});
-    function cliChip(c){ var et=c.etapa||0, done=et>=5, bg,fg,bd;
+    var presHoy=hoyCs.filter(hecho).length;
+    var vencidos=L.filter(function(c){return c.dia<hoyD&&!hecho(c);}).sort(function(a,b){return a.dia-b.dia;});
+    function cliChip(c){ var et=c.etapa||0, done=hecho(c), bg,fg,bd;
+      if(c.obs&&!done&&faltan(c).some(function(o){return o.p>0;})) et=Math.max(et,1);
       if(done){ bg=VERDE_S; fg=VERDE; bd='#bfe6cf'; }
       else if(et>=1){ bg='#fff4e0'; fg='#b7791f'; bd='#f0d9a8'; } /* en proceso */
       else { bg='#fde8ea'; fg='#c0283a'; bd='#f3b9c0'; }         /* sin iniciar */
-      var lbl=done?('✅ '+esc(c.cliente)):(esc(c.cliente)+' · '+(ETAPAS[et]||'Sin iniciar'));
+      var lbl=done?('✅ '+esc(c.cliente)):(esc(c.cliente)+' · '+(c.obs?('falta '+faltan(c).map(function(o){return o.n;}).join(', ')):(ETAPAS[et]||'Sin iniciar')));
       return '<span style="font-size:.53em;background:'+bg+';color:'+fg+';border:1px solid '+bd+';padding:1px 7px;border-radius:7px;font-weight:700;white-space:nowrap">'+lbl+'</span>'; }
     var pinHoy = hoyCs.length
       ? '<div style="background:#fff5f6;border:1.5px solid #f3b9c0;border-radius:6px;padding:3px 7px;margin-bottom:3px">'
@@ -4423,7 +4429,7 @@ if(DEMO_MODE){
     var pinAtras = vencidos.length
       ? '<div style="background:#fff1f0;border:1.5px solid #fbd3cf;border-radius:6px;padding:3px 7px;margin-bottom:3px">'
         +'<div style="font-size:.6em;font-weight:800;color:#b91c1c;margin-bottom:2px;white-space:nowrap">⚠ ATRASADOS sin presentar ('+vencidos.length+')</div>'
-        +'<div style="display:flex;gap:3px;flex-wrap:wrap">'+vencidos.map(function(c){return '<span style="font-size:.53em;background:#fde8ea;color:#b91c1c;border:1px solid #fbd3cf;padding:1px 7px;border-radius:7px;font-weight:700;white-space:nowrap">'+esc(c.cliente)+' · d'+c.dia+'</span>';}).join('')+'</div></div>'
+        +'<div style="display:flex;gap:3px;flex-wrap:wrap">'+vencidos.map(function(c){return '<span style="font-size:.53em;background:#fde8ea;color:#b91c1c;border:1px solid #fbd3cf;padding:1px 7px;border-radius:7px;font-weight:700;white-space:nowrap">'+esc(c.cliente)+' · d'+c.dia+(c.obs?' · '+faltan(c).map(function(o){return o.n;}).join(', '):'')+'</span>';}).join('')+'</div></div>'
       : '';
     function rel(d){ var x=d-hoyD;
       if(x===0) return ['vence HOY','#fbe6ea','#e2445c'];
@@ -4459,28 +4465,33 @@ if(DEMO_MODE){
       ? '<div style="font-size:.52em;background:#fff1f0;border:1px solid #fbd3cf;border-radius:4px;padding:2px 6px;margin-bottom:2px;color:#b91c1c;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">⚠ '+esc(arr.label||"Arrastre mes anterior")+': '+arr.items.slice(0,6).map(function(x){return esc(x.cli);}).join(", ")+(arr.items.length>6?" +"+(arr.items.length-6):"")+'</div>'
       : '';
     var cuerpo=orden.filter(function(d){return d!==hoyD;}).map(function(d){
-      var cs=dias[d], ok=cs.filter(function(c){return c.etapa>=5;}).length, r=rel(d);
+      var cs=dias[d], ok=cs.filter(hecho).length, r=rel(d);
       var hd='<div style="display:flex;align-items:center;gap:5px;margin:5px 0 2px;font-size:.68em">'
         +'<b>Día '+d+'</b><span style="font-size:.85em;font-weight:700;background:'+r[1]+';color:'+r[2]+';padding:0 6px;border-radius:8px">'+r[0]+'</span>'
-        +'<span style="color:'+MUTED+';font-size:.9em">'+ok+'/'+cs.length+' presentados</span></div>';
+        +'<span style="color:'+MUTED+';font-size:.9em">'+ok+'/'+cs.length+(conObs?' con todo presentado':' presentados')+'</span></div>';
       var filas=cs.map(function(c){
         var llen=(c.etapa>=5?4:Math.min(c.etapa,3)); var segs=''; for(var i=0;i<4;i++){ segs+='<span style="flex:1;height:8px;border-radius:2px;background:'+(i<llen?VERDE:GRIS)+'"></span>'; }
-        var est=c.etapa>=5?'✅ Presentado':(c.etapa===0?'<span style="color:'+MUTED+';font-weight:500">Sin iniciar</span>':ETAPAS[c.etapa]);
+        if(c.obs){ segs=c.obs.map(function(o){ var ok_=o.p>=o.t, atr=!ok_&&d<hoyD, bg=ok_?VERDE_S:(atr?'#fde8ea':(o.p>0?'#fff4e0':GRIS)), fg=ok_?VERDE:(atr?'#b91c1c':(o.p>0?'#b7791f':MUTED));
+          return '<span style="font-size:.82em;background:'+bg+';color:'+fg+';padding:0 4px;border-radius:5px;font-weight:700;white-space:nowrap">'+esc(o.n)+' '+(ok_?'✓':o.p+'/'+o.t)+'</span>'; }).join(''); }
+        var est=hecho(c)?(c.obs?'✅ Todo presentado':'✅ Presentado'):(c.obs?('<span style="color:'+(d<hoyD?'#b91c1c':MUTED)+'">Faltan '+faltan(c).length+'</span>'):(c.etapa===0?'<span style="color:'+MUTED+';font-weight:500">Sin iniciar</span>':ETAPAS[c.etapa]));
         if(c.pago) est+=' <span style="color:'+VERDE+'">✓ pagado</span>';
         return '<div style="display:grid;grid-template-columns:1.5fr 1.6fr 1fr;gap:6px;align-items:center;font-size:.64em;'
-          +'background:'+(c.etapa>=5?VERDE_S:'#fff')+';border:1px solid #e3e8f0;border-radius:4px;padding:4px 7px;margin-bottom:2px">'
-          +'<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b style="font-weight:600">'+esc(c.cliente)+'</b> <span style="color:'+MUTED+'">· '+esc(c.imp||'—')+'</span></span>'
-          +'<span style="display:flex;gap:2px">'+segs+'</span>'
+          +'background:'+(hecho(c)?VERDE_S:'#fff')+';border:1px solid #e3e8f0;border-radius:4px;padding:4px 7px;margin-bottom:2px">'
+          +'<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b style="font-weight:600">'+esc(c.cliente)+'</b>'+(c.obs?'':' <span style="color:'+MUTED+'">· '+esc(c.imp||'—')+'</span>')+'</span>'
+          +'<span style="display:flex;gap:2px'+(c.obs?';flex-wrap:wrap':'')+'">'+segs+'</span>'
           +'<span style="text-align:right;white-space:nowrap;font-weight:600">'+est+'</span></div>';
       }).join('');
       return hd+filas;
     }).join('');
-    var ley='<div style="display:grid;grid-template-columns:1.5fr 1.6fr 1fr;gap:6px;font-size:.42em;color:'+MUTED+';margin-bottom:1px">'
+    var ley=conObs
+      ? '<div style="font-size:.46em;color:'+MUTED+';margin-bottom:1px;white-space:nowrap">Fichita = obligación del mes: '
+        +'<b style="color:'+VERDE+'">✓ presentada</b> · <b style="color:#b7791f">en curso (pasos/total)</b> · <b style="color:'+MUTED+'">sin empezar</b> · <b style="color:#b91c1c">atrasada</b></div>'
+      : '<div style="display:grid;grid-template-columns:1.5fr 1.6fr 1fr;gap:6px;font-size:.42em;color:'+MUTED+';margin-bottom:1px">'
       +'<span></span><span style="display:flex;justify-content:space-between"><span>Docs</span><span>Carga</span><span>Revisión</span><span>Present.</span></span><span></span></div>';
     return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">'
       +'<div style="font-size:.72em;font-weight:700;white-space:nowrap">📅 Cierre — '+esc((month&&month.name)||'')+'</div>'
       +'<div style="display:flex;gap:3px">'+chip('#fbe6ea','#e2445c','Vencen hoy: '+hoyN)+chip('#fbf1dd','#c6870d','Próx. 3 días: '+proxN)
-      +chip('#e4f5ec','#15935b','Presentados: '+pres+'/'+L.length)+'</div></div>'+arrStrip+pinAtras+pinHoy+sabo+notaNM+ley
+      +chip('#e4f5ec','#15935b',(conObs?'Todo presentado: ':'Presentados: ')+pres+'/'+L.length)+'</div></div>'+arrStrip+pinAtras+pinHoy+sabo+notaNM+ley
       +'<div id="tv-venc-scroll" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column">'+cuerpo+'</div>';
   };
   // Auto-scroll lento de la lista (la TV no se toca): baja, pausa 4 s abajo, vuelve arriba, pausa 4 s.
