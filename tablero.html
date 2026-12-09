@@ -3249,6 +3249,9 @@ function render(){
         ...COBROS_DATA.clientes[_vgIdx],
         totalACobrar: (_pm.resumen.cobrado||0) + (_pm.resumen.pendiente||0),
         cobrado:      _pm.resumen.cobrado||0,
+        pendiente:    _pm.resumen.pendiente||0,
+        // 09/12/2026: el conteo también del mes (Sistema 360); antes venía de la API de cobros = todo el año de REPORTES
+        pendientesCount: _pm.resumen.nPendiente||0,
         estado:       _pm.resumen.pendiente > 0 ? 'pendiente' : 'aldia'
       };
     }
