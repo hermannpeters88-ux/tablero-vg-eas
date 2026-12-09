@@ -3955,7 +3955,7 @@ const rodyClientes = calcClientesStats(["rodi","rody","rodolfo","alejandra","gab
               </div>` : hasAima ? `
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px">
                 <div style="background:#ede9fe22;border-radius:2px;padding:2px;text-align:center"><div style="font-size:.44em;color:#4c1d95">Facturado ${_aMes||'mes'}</div><div style="font-size:.62em;font-weight:800;color:#7c3aed">${fmtG(_aFac)}</div></div>
-                <div style="background:#fee2e222;border-radius:2px;padding:2px;text-align:center"><div style="font-size:.44em;color:#991b1b">Mora total</div><div style="font-size:.62em;font-weight:800;color:#ef4444">${fmtG(ar.mora)}</div></div>
+                <div style="background:#fee2e222;border-radius:2px;padding:2px;text-align:center"><div style="font-size:.44em;color:#991b1b">Mora (vencida)</div><div style="font-size:.62em;font-weight:800;color:#ef4444">${fmtG(ar.mora)}</div></div>
               </div>` : `
               <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px">
                 <div style="background:white;border-radius:2px;padding:2px;text-align:center"><div style="font-size:.44em;color:#666">Total</div><div style="font-size:.62em;font-weight:700;color:${c}">${fmtG(d.totalACobrar||d.cobrado)}</div></div>
