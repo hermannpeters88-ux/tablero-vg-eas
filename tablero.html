@@ -3233,6 +3233,8 @@ function render(){
   // Cierre del mes: la TV lo toma de la API (appData.cierre) porque el gviz JSONP
   // a veces no carga en el navegador de la Samsung. El gviz sigue como refresco extra.
   try{ if(appData.cierre && appData.cierre.length){ window.__cierre = appData.cierre; } }catch(e){}
+  // 09/12/2026: mora acumulada por responsable desde el Sistema 360 vía la API (la Samsung no ejecuta el gviz)
+  try{ if(appData.moraAcum && typeof appData.moraAcum==='object'){ window.__moraAcum = appData.moraAcum; } }catch(e){}
   // Arrastre del mes anterior: igual que el cierre, la TV lo toma de la API (appData.arrastre) porque el
   // gviz no carga en la Samsung. Si la API lo trae, pisa al gviz; si no, queda lo que haya traído el gviz.
   try{ if(appData.arrastre && (appData.arrastre.items || appData.arrastre.label!=null)){ window.__arrastre = appData.arrastre; } }catch(e){}
