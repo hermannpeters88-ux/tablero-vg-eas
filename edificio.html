@@ -188,7 +188,7 @@
 <script>
 const ESTADO_URL="https://script.google.com/macros/s/AKfycbxVYNdaEsXvCgrwZFtyPhkeWkQUXF0HpOSqlr7x-Ap_BfDtA09lG4uN2FoJ8sHmnjkj/exec";
 const COBROS_URL="https://script.google.com/macros/s/AKfycbzPa-w8t8w-atOvJjYR-S7KHksg5acgdnARlMAUF5uRvPJxMAOe4BvJBF2K058a16I/exec";
-const VENC_URL="https://script.google.com/macros/s/AKfycbwers-ywe28U2zsp0d3DaJKkU4_pN0zB5dNUp95F5b-_sJWPPbBi_RjHdXlT6m1fYz0/exec";
+const VENC_URL="https://script.google.com/macros/s/AKfycbxVYNdaEsXvCgrwZFtyPhkeWkQUXF0HpOSqlr7x-Ap_BfDtA09lG4uN2FoJ8sHmnjkj/exec?modo=venc";
 const BGIMG="edificio_base.jpg?v=16";
 const IMGW=1600, IMGH=899;
 const FLOORS={
@@ -472,7 +472,7 @@ window.addEventListener('keydown',e=>{ revelarNav();
 /* --- datos vivos --- */
 async function cargar(){
  const get=async u=>{ const c=new AbortController(); setTimeout(()=>c.abort(),25000);
-   return (await fetch(u+"?t="+Date.now(),{signal:c.signal})).json(); };
+   return (await fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now(),{signal:c.signal})).json(); };
  const [m,cb,vn]=await Promise.allSettled([get(ESTADO_URL),get(COBROS_URL),get(VENC_URL)]);
  if(m.status==='fulfilled'){ MAIN=m.value; const j=m.value;
    const pend=o=>((o&&o.tareas)||[]).filter(t=>t&&t.pendiente).map(t=>String(t.tarea||"").trim()).filter(Boolean);
